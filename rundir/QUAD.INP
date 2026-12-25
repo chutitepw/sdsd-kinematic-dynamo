@@ -41,6 +41,20 @@ INPUT FILE FOR SDSD
 1.4d5                           Bphi pointwise perturbation upper bound (0d0 gives larges number possible; negative is 1.4d5)
 1d3                             Bphi_max lower bound (0d0 is 0d0; negative is initial condition)
 1.4d5                           Bphi_max upper bound (0d0 and negative gives the largest number possible)
-
-
-
+-------------- FR-BR2 scheme (optional block) ----
+1                               ischeme   (0 = SD + BR1, 1 = FR g_DG + BR2)
+6d0                             br2_eta   BR2 penalty factor eta_f
+0                               restart file holds SD (Chebyshev-Gauss) points (1 = yes)
+-------------- sub-iterative divergence cleaning -
+0                               dc_freq   check div(B) every n iterations (0 = off)
+1d-9                            dc_trig   clean when RMS div(B) exceeds this
+1d-10                           dc_tol    stop when RMS div(B) is below this
+20                              dc_maxit  cap on the CG sub-iterations
+-------------- implicit time stepping ------------
+0                               itime     (0 = explicit k_stage, 1 = trapezoidal, 2 = ESDIRK2)
+1d-6                            Newton relative tolerance
+1d-3                            GMRES relative tolerance
+30                              Krylov subspace size
+4                               maximum GMRES cycles (restarts) per Newton step
+1                               preconditioner (0 = none, 1 = element block Jacobi)
+0                               rebuild the preconditioner every n steps (0 = frozen)

@@ -8,6 +8,7 @@ SUBROUTINE READINPUT
     integer :: I, IOERR
     double precision :: simdays, magDecay
     character(64) :: RestartKey
+    character(256) :: frline
 
     OPEN (30, FILE='QUAD.INP')
     READ (30, *)
@@ -53,7 +54,53 @@ SUBROUTINE READINPUT
     READ (30, *) BphiH
     READ (30, *) BphiL_pertcenter
     READ (30, *) BphiH_pertcenter
+
+    ! ---- optional block: FR-BR2 scheme, sub-iterative divergence cleaning,
+    !      implicit time stepping.  Input files without this block run the
+    !      original SD-BR1 scheme with explicit Runge-Kutta time stepping.
+    ! (the block starts at the first line that contains the key 'FR-BR2')
+    IOERR = 0
+    do while (IOERR .eq. 0)
+        READ (30, '(A)', IOSTAT=IOERR) frline
+        if (IOERR .eq. 0) then
+            if (index(frline, 'FR-BR2') .gt. 0) exit
+        end if
+    end do
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) ischeme
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) br2_eta
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) restart_sdpts
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR)
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) dc_freq
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) dc_trig
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) dc_tol
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) dc_maxit
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR)
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) itime
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) im_newtontol
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) im_krylovtol
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) im_krylov
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) im_restart
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) im_precond
+    if (IOERR .eq. 0) READ (30, *, IOSTAT=IOERR) im_pcrebuild
     CLOSE (30)
+
+    if (ischeme .ne. 1) then
+        if ((dc_freq .gt. 0 .or. itime .ne. 0) .and. rank .eq. 0) then
+            print *, 'divergence cleaning sub-iterations and implicit time stepping need ischeme = 1 (FR-BR2);'
+            print *, 'both are switched off for this SD-BR1 run'
+        end if
+        dc_freq = 0
+        itime = 0
+    end if
+    if (rank .eq. 0) then
+        if (ischeme .eq. 1) then
+            print *, 'Spatial scheme: flux reconstruction (g_DG) + BR2'
+        else
+            print *, 'Spatial scheme: spectral difference + BR1'
+        end if
+        if (itime .eq. 1) print *, 'Time stepping: implicit trapezoidal rule (JFNK-GMRES)'
+        if (itime .eq. 2) print *, 'Time stepping: ESDIRK2(1)3L[2]SA (JFNK-GMRES)'
+    end if
     !$acc update device(N,alpha,wspd)
     !$acc update device(flatteneta,bndperturb,pertType)
     !$acc update device(plbp,plbw,pubp,pubw)

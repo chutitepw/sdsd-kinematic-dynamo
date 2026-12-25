@@ -13,6 +13,12 @@ SUBROUTINE init_setup
     allocate (Lmat(N + 1, N), Mmat(N + 1, N))
 
     CALL setsandpoints(N, Xs, Xf)
+    if (ischeme == 1) then
+        ! FR with g_DG: Gauss-Legendre solution points (FR-DG equivalence,
+        ! Gauss quadrature weights for the mass matrix)
+        allocate (frw(N))
+        call fr_gauss_legendre(N, Xs, frw)
+    end if
     !$acc update device(Xs,Xf)
 
     CALL computeLandM
@@ -53,15 +59,18 @@ SUBROUTINE init_setup
     allocate (S3(3, 3, N, N, N + 1, NCELL))
     !$acc enter data create(Jac,S1,S2,S3)
 
-    allocate (F1(numv, N + 1, N, N, NCELL))
-    allocate (G2(numv, N, N + 1, N, NCELL))
-    allocate (H3(numv, N, N, N + 1, NCELL))
-    !$acc enter data create(F1,G2,H3)
+    if (ischeme /= 1) then
+        ! flux-point fluxes are only needed by the spectral difference scheme
+        allocate (F1(numv, N + 1, N, N, NCELL))
+        allocate (G2(numv, N, N + 1, N, NCELL))
+        allocate (H3(numv, N, N, N + 1, NCELL))
+        !$acc enter data create(F1,G2,H3)
 
-    allocate (Fv1(numv, N + 1, N, N, NCELL))
-    allocate (Gv2(numv, N, N + 1, N, NCELL))
-    allocate (Hv3(numv, N, N, N + 1, NCELL))
-    !$acc enter data create(Fv1,Gv2,Hv3)
+        allocate (Fv1(numv, N + 1, N, N, NCELL))
+        allocate (Gv2(numv, N, N + 1, N, NCELL))
+        allocate (Hv3(numv, N, N, N + 1, NCELL))
+        !$acc enter data create(Fv1,Gv2,Hv3)
+    end if
 
     allocate (Gfp2Lfp(10, N, N, NFACE))
     allocate (map1(2, N, N, NPROCINT))
@@ -69,13 +78,16 @@ SUBROUTINE init_setup
     !$acc enter data create(Gfp2Lfp,map1)
 
     allocate (nablaQs(numv, 3, N, N, N, NCELL))
-    allocate (nablaQvfi(numv, 3, N + 1, N, N, NCELL))
-    allocate (nablaQvfj(numv, 3, N, N + 1, N, NCELL))
-    allocate (nablaQvfk(numv, 3, N, N, N + 1, NCELL))
+    !$acc enter data create(nablaQs)
+    if (ischeme /= 1) then
+        allocate (nablaQvfi(numv, 3, N + 1, N, N, NCELL))
+        allocate (nablaQvfj(numv, 3, N, N + 1, N, NCELL))
+        allocate (nablaQvfk(numv, 3, N, N, N + 1, NCELL))
+        !$acc enter data create(nablaQvfi,nablaQvfj,nablaQvfk)
+    end if
     allocate (Qvfi(numv, N + 1, N, N, NCELL))
     allocate (Qvfj(numv, N, N + 1, N, NCELL))
     allocate (Qvfk(numv, N, N, N + 1, NCELL))
-    !$acc enter data create(nablaQs,nablaQvfi,nablaQvfj,nablaQvfk)
     !$acc enter data create(Qvfi,Qvfj,Qvfk)
 
     if (k_stage == 5) then
@@ -202,6 +214,9 @@ SUBROUTINE init_setup
     !$acc update device(map1)
 
     call calcjacob_transfinite
+    !$acc wait
+
+    if (ischeme == 1) call fr_setup
 
     call BMR_init_rand
     !call BMR_init
@@ -209,10 +224,19 @@ SUBROUTINE init_setup
     if (restart == 0) then
         call SETINITIALCOND
     else
-        if (restart_ord == N) then
+        if (restart_ord == N .and. .not. (ischeme == 1 .and. restart_sdpts == 1)) then
             CALL READ_ALL_DATA_BINARY
         else
+            ! the restart file holds another order and/or another set of
+            ! solution points: interpolate.  SD files use the Chebyshev-Gauss
+            ! points, FR files the Gauss-Legendre points.
             allocate (Xs_r(restart_ord), Xf_r(restart_ord + 1))
+            CALL setsandpoints(restart_ord, Xs_r, Xf_r)
+            if (ischeme == 1 .and. restart_sdpts /= 1) then
+                allocate (xxs(restart_ord, 1))
+                call fr_gauss_legendre(restart_ord, Xs_r, xxs(:, 1))
+                deallocate (xxs)
+            end if
             CALL READ_ALL_DATA_BINARY_DIFF
             deallocate (Xs_r, Xf_r)
         end if

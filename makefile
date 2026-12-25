@@ -55,6 +55,11 @@ LINKOPTS = $(OPTIMIZE) -tp=$(PROCTYPE) -acc=gpu -gpu=$(GPUTYPE) -o
 #LINKOPTS = $(OPTIMIZE) -tp=$(PROCTYPE) -acc=gpu -gpu=$(GPUTYPE) -o
 
 
+#### CPU build with gfortran + MPI (used to verify the FR-BR2 / implicit code)
+#FCOMP = mpif90
+#OPTS = -c -O2 -ffree-line-length-none -fallow-argument-mismatch
+#LINKOPTS = -O2 -o
+
 SETUPOPTS = $(OPTS)
 
 SWP	= swplist
@@ -68,7 +73,8 @@ OBJS = setup3d.o main.o readinput.o readGRIDinfo.o \
 	bcflux_e.o bcvisflux_e.o nablaQsp.o compresid.o \
 	iterations.o write_data.o read_data_restart.o \
 	transfinite_mapping.o calcjacob_transfinite.o gauss_integration.o \
-	perturbation_placement.o perturb_flow.o prescribed_flow_karak2017.o
+	perturbation_placement.o perturb_flow.o prescribed_flow_karak2017.o \
+	fr_setup.o fr_resid.o fr_divclean.o implicit.o fr_selftest.o bc_check.o
 
 ### Possible source files that may be used again in the future
 #	prescribed_flow_miesch2016.o prescribed_flow_yeates2013.o \
@@ -87,6 +93,10 @@ clean:
 
 setup3d.o: setup3d.F90
 	$(FCOMP)  $(SETUPOPTS) $(DEFINES) setup3d.F90 -o setup3d.o
+
+# every object uses the setup3d module; the FR face loops include fr_trace.inc
+$(filter-out setup3d.o,$(OBJS)): setup3d.o
+fr_resid.o: fr_trace.inc
 
 .F.o:
 	$(FCOMP) $(OPTS) $(DEFINES) $<

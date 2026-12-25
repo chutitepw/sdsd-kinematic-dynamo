@@ -21,8 +21,16 @@ subroutine ITERATIONS
     call load_background
     call get_umax
 
+    ! verification utilities (only when the environment variable SDSD_SELFTEST is set)
+    call fr_selftest
+
     ! write initial condition
-    call getGlobDivB(divBfirst)
+    if (ischeme == 1) then
+        call fr_getGlobDivB(divBfirst)
+    else
+        call getGlobDivB(divBfirst)
+    end if
+    if (rank .eq. 0) write (*, '(a,G0.8)') 'Initial RMS of div(B): ', divBfirst
     ! if (rank .eq. 0) print*, "writing initial condition"
     !$acc update host(Q,nablaQs,preUsp)
     call tecplotter3dsetup(NRE)
@@ -64,6 +72,7 @@ subroutine ITERATIONS
         if (pertflag .eq. 1) call load_background
 
         nactivepert = 0
+        if (ischeme == 1 .and. numpert .gt. 0) call fr_fill_Qvf
         do ipert = 1, numpert
             if (BMRperturbation(ipert, 1) .lt. ROUTLET) then
                 ! call PERTURB_FLOW_center_kumar2019(rtpci(ipert, 1), BMRperturbation(ipert, 1:3), rtpcn(ipert, 1:3), dt)
@@ -82,12 +91,21 @@ subroutine ITERATIONS
             pertflag = 1
         end if
 
-        if (k_stage == 5) CALL FivestageRK
-        if (k_stage == 4) CALL FourstageRK
-        if (k_stage == 33) CALL RK_S3P3
-        if (k_stage == 43) CALL RK_S4P3
-        if (k_stage == 53) CALL RK_S5P3
-        if (k_stage == 63) CALL RK_S6P3
+        if (itime .ne. 0) then
+            CALL implicit_step
+        else
+            if (k_stage == 5) CALL FivestageRK
+            if (k_stage == 4) CALL FourstageRK
+            if (k_stage == 33) CALL RK_S3P3
+            if (k_stage == 43) CALL RK_S4P3
+            if (k_stage == 53) CALL RK_S5P3
+            if (k_stage == 63) CALL RK_S6P3
+        end if
+
+        ! sub-iterative divergence cleaning, only when div(B) calls for it
+        if (dc_freq .gt. 0) then
+            if (mod(iter, dc_freq) == 0) call divclean(1)
+        end if
 
         currentDay = ctime/secondsInDay
 
@@ -106,7 +124,9 @@ subroutine ITERATIONS
 
         ! Calculate the residual norm
         if (mod(iter, repiter) == 0) then
+            call im_refresh
             call report_resid_global(checkstat)
+            call bc_report
             call compute_global_integrals
             call compute_surface_integrals
 
@@ -127,6 +147,7 @@ subroutine ITERATIONS
         if (iter >= MAXITER) checkstat = 1
         
         if (mod(ITER, writeiter) .eq. 0) then
+            call im_refresh
             !$acc update host(Q,nablaQs,preUsp)!,Etotsp)
             call WRITE_ALL_DATA_PARALLEL    ! Write restart file
             !if(rank.eq.0) call write_spot_restart         ! write file for spot centers
@@ -141,6 +162,7 @@ subroutine ITERATIONS
     end do
 
     ! write final solution
+    call im_refresh
     !$acc update host(Q,nablaQs,preUsp)
     call tecplotter3dsetup(NRE)
     call tecplotter3d(NRE)

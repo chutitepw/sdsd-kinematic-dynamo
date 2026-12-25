@@ -186,5 +186,56 @@ MODULE setup3d
     integer :: valid_points_NH, valid_points_SH
     integer, allocatable, dimension(:) :: valid_proc_NH, valid_proc_SH
 
+    !---------- Flux Reconstruction (g_DG) + Bassi-Rebay II ----------
+    ! ischeme = 0 : spectral difference + BR1 (original scheme)
+    ! ischeme = 1 : flux reconstruction with g_DG correction functions + BR2
+    integer :: ischeme = 0
+    double precision :: br2_eta = 6d0          ! BR2 penalty factor eta_f (>= 6 faces of a hexahedron)
+    integer :: restart_sdpts = 0               ! 1: restart file holds SD (Chebyshev-Gauss) solution points
+    integer, parameter :: frnvx = 3 + numv + 3*numv   ! largest number of values exchanged per face point
+    ! 1D operators on the N Gauss-Legendre solution points of [0,1]
+    double precision, allocatable :: frD(:, :)   ! frD(i,r) = h_r'(xi_i)
+    double precision, allocatable :: frL0(:), frL1(:)   ! h_r(0), h_r(1)
+    double precision, allocatable :: frgL(:), frgR(:)   ! g_L'(xi_i), g_R'(xi_i)  (Radau / g_DG)
+    double precision, allocatable :: frw(:)             ! Gauss-Legendre weights on [0,1]
+    ! geometry
+    double precision, allocatable :: frSs(:, :, :, :, :, :)  ! (3,3,N,N,N,NCELL)  |J| grad(xi_d) at the SPs
+    double precision, allocatable :: frcl(:, :, :, :, :)     ! (3,N,N,6,NCELL)    BR2 face-lifting vector of each face point
+    double precision, allocatable :: frclr(:, :, :, :)       ! (3,N,N,NPROCINT)   same, of the remote cell
+    ! work arrays
+    double precision, allocatable :: frFc(:, :, :, :, :)     ! (numv,N,N,6,NCELL) common transformed flux
+    double precision, allocatable :: frdQ(:, :, :, :, :)     ! (numv,N,N,6,NCELL) Qcom - Qown
+    double precision, allocatable :: frFd(:, :, :, :, :, :)  ! (numv,3,N,N,N,NCELL) discontinuous transformed flux
+    double precision, allocatable :: frsb(:, :, :, :), frrb(:, :, :, :)   ! (frnvx,N,N,NPROCINT) send / receive
+    double precision, allocatable :: frtemp(:), frRBUF(:, :)
+
+    !---------- sub-iterative (conjugate gradient) divergence cleaning ----------
+    integer :: dc_freq = 0                     ! check every dc_freq iterations (0 = off)
+    integer :: dc_maxit = 20                   ! cap K on the CG sub-iterations
+    double precision :: dc_trig = 0d0          ! clean when RMS(div B) exceeds this
+    double precision :: dc_tol = 0d0           ! stop when RMS(div B) falls below this
+    double precision, allocatable, dimension(:, :, :, :, :) :: dcr, dcp, dcq, dcy
+    double precision, allocatable, dimension(:, :, :, :) :: dcd, dcdp
+    double precision, allocatable :: dcdy(:, :, :, :, :)     ! (3,N,N,6,NCELL) face jump / face adjoint
+
+    !---------- implicit time stepping (JFNK, block-Jacobi GMRES) ----------
+    ! itime = 0 : explicit Runge-Kutta selected by k_stage
+    ! itime = 1 : implicit trapezoidal rule (2nd order, A-stable)
+    ! itime = 2 : ESDIRK2(1)3L[2]SA (2nd order, L-stable, stiffly accurate)
+    integer :: itime = 0
+    integer :: im_maxnewton = 4, im_krylov = 30, im_restart = 4
+    integer :: im_precond = 1                  ! 0: none, 1: element block Jacobi
+    integer :: im_pcrebuild = 0                ! rebuild the frozen preconditioner every n steps (0 = never)
+    integer :: im_linear = 1                   ! 1: residual is linear in Q (kinematic dynamo): exact matvec
+    double precision :: im_newtontol = 1d-8, im_krylovtol = 1d-3
+    integer, parameter :: im_pk = kind(1.0)    ! storage precision of the block-Jacobi inverses
+    real(im_pk), allocatable :: imPinv(:, :, :)              ! (nb,nb,NCELL), nb = numv*N**3
+    integer, allocatable :: imcolor(:)
+    integer :: imncolor = 0, im_nkrylov_tot = 0, im_nnewton_tot = 0, im_nsolve_tot = 0
+    double precision :: im_pc_gdt = -1d0       ! gamma*dt the preconditioner was built for
+    double precision, allocatable, dimension(:, :, :, :, :) :: imQ0, imQs, imrhs, imdu, imw, imz, imR0
+    double precision, allocatable :: imV(:, :, :, :, :, :)   ! Krylov basis
+    double precision, allocatable :: imK(:, :, :, :, :, :)   ! stage derivatives
+
 END MODULE setup3d
 

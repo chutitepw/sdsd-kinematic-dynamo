@@ -10,6 +10,12 @@ SUBROUTINE compresid
     double precision :: divB, psi, Bx, By, Bz, ux, uy, uz
     double precision :: dpsidx, dpsidy, dpsidz, divV, c_h
 
+    if (ischeme == 1) then
+        ! flux reconstruction (g_DG) + BR2
+        call fr_compresid
+        return
+    end if
+
     call compflux
 
     !$acc  parallel loop collapse(4) private(dFpsi,dFvpsi,dGeta,dGveta,dHbeta,dHvbeta) &
