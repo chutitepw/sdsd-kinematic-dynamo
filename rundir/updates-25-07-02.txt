@@ -1,0 +1,100 @@
+Updated from 25-07-01-SDSD_KD_Kumar on 07/02/2025 by Russell Hankey
+
+1. Modified QUAD.INP and readinput.f90 to no longer allow:
+    - a SpotDataFile; hardcoding it to have randomized spots
+    - changing equations through a flag; now hardcoded to Derigs equations
+    - sigma; part of the equations that are no longer allowed
+    - etap; kept commented out anyway, though I will keep the source files for now. No longer compiling the related source files.
+    - useSS and all its related parameters; no longer compiling this source file
+    - any specification of prescribed velocity; easier to just use a source file with the desired parameters
+
+2. Removed the vismode flag
+    - this simulation will always have resistivity, and the if statements are just wasted compute time
+
+3. Removed the CURVE_WALL flag
+    - this simulation will always use the meshes output by the included mesh generator for transfinite mapping
+
+Testing on CPU returns a reasonable residual after 18 iterations
+
+4. Removed the ssDetails.out file initialization from iterations.f90
+
+5. Removed comments for useSS and eqntype flags from iterations.f90
+
+6. Removed the call for writing the spotDataRestart file
+
+Tested on CPU and works
+
+6. In compresid.f90:
+    - moving the resid(ivar, is, js, ks, ic) = 0d0 loop into the loop below
+        - GPU occupancy and compute difficulty are balanced to get best performance. I do not remember exactly what occupancy is
+            or how to optimize for it. However, GPUs perform better when they do a lot of parallel work in the same kernel. This
+            line is very little work, and the variable resid is not used in the compflux subroutine, so this loop setting 
+            resid to 0 is wasting GPU compute. This is easily fixed by just moving the initialization of resid to the loop below.
+    - with similar reasoning as above, move the source term into this loop
+    - to remove the if statement in this loop:
+        - use the inverse of magDecay instead of magDecay; initialize magDecayInv in readinput.f90 as 1d0/magDecay
+            - if magDecay .le. 0d0, magDecayInv = 0d0; else magDecayInv = 1d0/magDecay
+        - can now just multiply by magDecayInv
+
+Tested on CPU and works
+Tested on GPU and works
+
+7. Seconds in a day will always be 86400d0, so move this from QUAD.INP to readinput.f90
+
+8. Find the maximum and minimum radii through the vertices in the domain, so that they
+    aren't specified in the QUAD.INP anymore.
+
+Tested on CPU and works
+
+9. Specified write statement format in:
+    - iterations.f90
+        - the file headers for resid.out, divB.out, iterTime.out, energy.out, unsignedSurfFlux.out
+        - the writing of the residual to the console
+        - the writing of the residual and divB to files
+
+10. Removed the write delay
+    - artifact from when spots were specified through observational data
+    - removed from iterations.f90
+    - removed from tecplot1.f90
+        - removed from filename
+        - removed from timestamp
+
+11. Separated each part of the residual for reporting
+
+Tested on CPU and works
+
+12. Added flag in QUAD.INP to flatten the eta profile at the lower boundary
+
+13. Added flag in QUAD.INP to remove perturbation close to the boundaries
+
+14. Added initial condition magnitude specification in QUAD.INP
+
+Tested on CPU (initmag=1d4, no flags activated):
+    - error where BMRs were created immediately and time was inf
+    - to debug, added a print statement in bmr_rand which printed the current day
+        - there is no longer a bug for BMR time, but the iteration report gave current day as inf
+            - deleted print statements in bmr_rand and added them to iterations, which again fixed the bug
+                - not sure what's going on, added a condition in iterations which says when current day is either inf or NaN
+    - code taking longer to run, might be due to desktop resources but seems like it's stuck in an infinite loop
+        - forgot that I changed the makefile to build debugging code, which explains the slowness
+            - running with paitence reveals that there are no out-of-bounds arrays and the code probably works correctly without perturbations
+
+Tested on CPU (initmag=1d5, no flags activated):
+    - additions seem to work as expected; up to day 1.8, the residual fluxtuates and does not consistantly decrease,
+        implying that perturbations are being generated and affecting the domain.
+    - up to day 1.8, 5 perturbations were generated; this is odd because the mean time between spots is set as 2.0 days
+        - presumably the perturbations would be about 2 new ones in each hemisphere every 2 days, which is twice as often as desired
+
+15. Added a placement frequency constant in the QUAD.INP
+    - I believe the placing of the perturbations happens so often with our code because our timestep is required to be at least
+        an order of magnitude smaller than that used for SpotMaker, resulting in us generating random numbers more than 10 times
+        more often and thus being more likely to find a small random number which would allow a perturbation to be placed.
+    - to mitigate this, I have added a placement frequency which can be set to the timestep used for SpotMaker; this should only allow
+        the PDF to be tested as often as it was in Spotmaker.
+
+Tested on CPU (initmag=1d5, no flags activated):
+    - after 2 days, 1 new spot was generated in each hemisphere as expected, showing that the placement frequency is working as intended.
+Tested on GPU (initmag=1d5, no flags activated):
+    - code runs to at least 18 iterations
+    - residual calculation is incorrect
+        - fixed by moving the residnorm calculation below the acc loops

@@ -1,0 +1,46 @@
+INPUT FILE FOR SDSD
+------------------ FILE NAMES --------------------
+480.033_695.7-15x30.cel                         NAMECEL
+480.033_695.7-15x30.vrt                         NAMEVRT
+480.033_695.7-15x30.bnd                         NAMEBND
+480.033_695.7-15x30.mts.epart.16                 METIS_CELL
+------------------ SD method related -------------
+4                               N
+------------------- Time Marching ----------------
+43                              k_stage
+480d0                           dt (in seconds)      there are 86400 seconds in a day
+30000d0                         days to simulate     there are 365.25 days in a year
+----------------- divergence cleaning ------------
+0d0                             magnetic decay value
+4d0                             wspd    multiple of velocity for c_h
+0.01d0                          alpha   = c_h^2/c_p^2 (Derigs)
+----------------- restart -----------------------
+1                               restart
+4                               restart_ord
+12418.311                       RestartKey
+--------------- post-processing ------------------
+18                              number of iterations for simulation to report
+4                               NRE
+91.3125d0                       days to write after
+--------------- Initial Condition ----------------
+1d4                             Toroidal initial condition magnitude (Gauss)
+0d0                             Poloidal initial condition magnitude (Gauss)
+-------------- Resistivity Options ---------------
+0                               flatten eta     (1 is to flatten)
+1                               dont perturb at boundary    (1 is to keep perturbations away from boundary)
+0.70d0                          plbp    nondimensionalized raidus for perturbations to start
+0.002d0                         plbw    nondimensionalized denominator for erf
+0.992d0                         pubp    nondimensionalized radius for perturbations to end
+0.002d0                         pubw    nondimensionalized denominator for erf
+------------- Perturbation Options ---------------
+1                               toggle for the type of perturbations (1 for Kumar 2019, 2 for Yeates 2013)
+1                               toggle between random unconstrained (1), SpotMaker (2), and random constrained (3) perturbation placement
+50d0				t_p	most probable time for a perturbation to occur (days)
+60d0				t_s	average time for a perturbation to occur (days)
+0d0                             Bphi pointwise perturbation lower bound (0d0 is 0d0; negative is 4d4)
+1.4d5                           Bphi pointwise perturbation upper bound (0d0 gives larges number possible; negative is 1.4d5)
+1d3                             Bphi_max lower bound (0d0 is 0d0; negative is initial condition)
+1.4d5                           Bphi_max upper bound (0d0 and negative gives the largest number possible)
+
+
+

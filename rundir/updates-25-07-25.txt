@@ -1,0 +1,4 @@
+QUAD: Added location to specify the poloidal magnitude for a dipolar initial condition
+readinput: Renamed B0 to B0_tor and added read input for B0_pol
+setup3D: Renamed B0 to B0_tor and added calculations for dipolar magnetic field using B0_pol
+	- Changed if statements after B0_tor calculations to not overwrite the poloidal components

@@ -1,0 +1,8 @@
+60x120 DoF, postprocess as 57x117 DoF
+
+20x40 N3
+15x30 N4
+12x24 N5
+10x20 N6
+5x10 N12
+4x8 N15

@@ -1,0 +1,57 @@
+Rank 1 sees 2 GPUs on its node
+Rank 0 sees 2 GPUs on its node
+ Simulating for       5400000  iterations
+ Writing every         16436  iterations
+ reading cells ...
+number of global cells= 81000
+ reading vertices ...
+ number of global vertices =  86432
+ processor            0 has        40500 cells
+ reading boundaries ...
+ processor            1 has        40500 cells
+number of global boundaries = 10800
+ --------------------------------
+ INFO FROM READ BND DATA
+ Number of inlet boundary faces=         5400
+ Number of outlet boundary faces=         5400
+ Number of pressure inou boundary faces=            0
+ Number of symmetry boundary faces=            0
+ Number of wall boundary faces=            0
+ Number of WALLM boundary faces=            0
+ Number of cyclic boundary faces=            0
+ Number of cyclic pairs=            0
+ --------------------------------------
+ --------------------------------
+ Info from connectivity
+ --------------------------------
+ RANK =            0
+ Number of cells (NCELL) =        40500
+ Total number of cells (NCELLTOT) (internal+procint)=        42390
+ Total number of faces:        125145
+ Number of total boundary faces=         5400
+ Boundary faces attached
+ Inlet faces attached=         2700
+ Outlet faces attached=         2700
+ Processor interfaces attached=         1890
+ --------------------------------
+ --------------------------------
+ Info from connectivity
+ --------------------------------
+ RANK =            1
+ Number of cells (NCELL) =        40500
+ Total number of cells (NCELLTOT) (internal+procint)=        42390
+ Total number of faces:        125145
+ Number of total boundary faces=         5400
+ Boundary faces attached
+ Inlet faces attached=         2700
+ Outlet faces attached=         2700
+ Processor interfaces attached=         1890
+ --------------------------------
+processor     1 has matched    1890 processor interfaces
+processor     0 has matched    1890 processor interfaces
+ getting edges ...
+ ------ START OF MAPFPOINT------
+Next Pert NH: 32.39 days
+Next Pert SH: 26.05 days
+ start setting initial conditions ...
+ completed setting initial conditions ...

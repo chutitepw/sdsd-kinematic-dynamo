@@ -1,0 +1,9 @@
+Updated from 25-08-13-SDSD_KD_Kumar on 08/15/2025 by Russell Hankey
+
+1. Added an option in QUAD.INP to change the perturbation type between Kumar 2019 and Yeates 2013
+    - It has been observed that the perturbations produced by Kumar 2019 are like pillars or cones for the bouyancy velocity, where they 
+      constantly perturb the flow from the base of the convective zone to the photosphere during the existance of the perturbation.
+      - I hypothesize that this causes a tremendous amount of toroidal magnetic field to be moved away from the base of the convective zone.
+        - Testing on ACRES should quickly reveal whether transitioning to use of the Yeates 2013 perturbations would be beneficial.
+
+2. Modified the tecplot writing to include thousandths of a day

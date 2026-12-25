@@ -1,0 +1,5 @@
+Updated from 25-07-28-SDSD_KD_Kumar on 07/29/2025 by Russell Hankey
+
+1. Bug fixes in post processing files. Should allow post processing to be run on NAS using command line options now.
+
+2. Adjusted the .csh files to test for post processing

@@ -1,0 +1,13 @@
+Updated from 25-07-10-SDSD_KD_Kumar on 07/11/2025 by Russell Hankey
+
+1. Finished fixing the phi coordinate bug by keeping the coordinate between -180 and 180 deg
+
+2. Fixed a lot of the perturbation placement printing so to be easier to read
+
+3. When each processor was calling to get a random number in pick_NH_RTP and pick_SH_RTP, 
+    they were getting the same number. This might not have generally mattered, but it has
+    been fixed so that each processor gets a different random number.
+
+4. Added a toggle in QUAD.INP to switch between completely random perturbation placement and
+    SpotMaker perturbation placement
+

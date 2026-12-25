@@ -1,0 +1,8 @@
+Updated from 25-07-25-SDSD_KD_Kumar on 07/28/2025 by Russell Hankey
+
+1. Error in perturbation_placement.f90 subroutines pick_NH_RTP and pick_SH_RTP
+    - When the initial condition causes all points in the domain to be greater than
+      the greater bound, the code would get stuck in an infinite loop.
+    - The infinite loop exits if no randomly chosen points are acceptable.
+
+2. Aidan previously added a new way to initialize the domain.

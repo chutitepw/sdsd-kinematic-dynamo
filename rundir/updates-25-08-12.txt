@@ -1,0 +1,7 @@
+Updated from 25-08-07-SDSD_KD_Kumar on 08/12/2025 by Russell Hankey
+
+1. Added a new placementType option: placementType = 3
+    - Creates perturbations randomly in the valid domain if the Bphi at the random point is acceptable.
+    - If the Bphi at the random point is not acceptable, skip the creation of the perturbation.
+
+

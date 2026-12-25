@@ -1,0 +1,22 @@
+Updated from 25-07-11-SDSD_KD_Kumar on 07/13/2025 by Russell Hankey
+
+1. Error in perturbation_placement.f90 subroutines pick_NH_RTP and pick_SH_RTP
+    - For some previously unknown reason, perturbations would be placed at the same position many times,
+        despite the intent of choosing them randomly.
+    - This was happening because the exit commands at around line 490 and 620 would only exit the internal
+        loop. This error would not have happened if the exit command was not present, as icount would be 
+        updated and no other values would be valid. However, because the exit statement was present,
+        icount was never updated after the first time a valid point was found.
+    - To fix this bug, I have labeled the outer loop cellLoop and have updated the exit statement to
+        exit cellLoop, which accomplishes my original intent.
+
+2. Changing the header in iterTime.out
+    - Changing 'time per iter' to 'time_per_iter' so that it loads into Tecplot better
+
+3. Added an output file newPerturbations.out
+    - Outputs the iteration, time in days, and details of the perturbation
+
+4. Added an output file pickPertTime.out
+    - Outputs the iteration, time in days, and details about the next perturbation and histories
+
+5. Added options in QUAD.INP to change where the perturbations start and end radially

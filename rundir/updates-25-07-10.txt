@@ -1,0 +1,6 @@
+Updated from 25-07-07-SDSD_KD_Kumar from 07/08/2025 to 07/10/2025 by Russell Hankey
+
+1. Found and fixed a bug in the calculation of the phi coordinate when updating the 
+    center point of a perturbation using the kumar2019 method
+
+

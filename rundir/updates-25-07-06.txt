@@ -1,0 +1,5 @@
+Updated from 25-07-02-SDSD_KD_Kumar on 07/06/2025 by Russell Hankey and Aidan Paoli
+
+1. Update perturbation time placement to no longer be correlated with timestep
+
+2. Update background flow field for a better Vr range

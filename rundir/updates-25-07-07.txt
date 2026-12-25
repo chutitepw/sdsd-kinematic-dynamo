@@ -1,0 +1,10 @@
+Updated from 25-07-06-SDSD_KD_Kumar from 07/07/2025 to 07/08/2025 by Russell Hankey and Aidan Paoli
+
+1. Fixed GPU search for RTP coordinate with largest Bphi
+
+2. Created a new file called perturbation_placement.f90 for perturbation placement subroutines
+
+3. Implemented the random choice of an RTP coordinate where Bphi > Bphi_max/2
+    - Use this coordinate as the center of the perturbation being created
+
+

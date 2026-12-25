@@ -1,0 +1,10 @@
+{
+    "makefile.launchConfigurations": [
+        {
+            "cwd": "${workspaceFolder}/",
+            "binaryPath": "${workspaceFolder}/postProcess.exe",
+            "binaryArgs": [],
+            "stopAtEntry": false
+        }
+    ]
+}

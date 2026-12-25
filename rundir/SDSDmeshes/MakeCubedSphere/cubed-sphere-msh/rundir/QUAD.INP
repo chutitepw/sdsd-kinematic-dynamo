@@ -1,0 +1,9 @@
+=================input file for cubed sphere mesh generator========================
+===================spherical shell geometric parameters============================
+480.033d0
+695.7d0
+===============================grid control=========================================
+25              Radial number of cells              
+35              Zonal cells^(1/2)
+
+radius of the sun is 695.7d0
