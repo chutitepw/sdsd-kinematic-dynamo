@@ -1,9 +1,9 @@
 INPUT FILE FOR SDSD
 ------------------ FILE NAMES --------------------
-/SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.cel                         NAMECEL
-/SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.vrt                         NAMEVRT
-/SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.bnd                         NAMEBND
-/SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.mts.epart.2                 METIS_CELL
+"./SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.cel"                         NAMECEL
+"./SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.vrt"                         NAMEVRT
+"./SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.bnd"                         NAMEBND
+"./SDSDmeshes/realDomain/15x30/480.033_695.7-15x30.mts.epart.2"                 METIS_CELL
 ------------------ SD method related -------------
 4                               N
 ------------------- Time Marching ----------------
